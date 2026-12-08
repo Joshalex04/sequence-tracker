@@ -1,0 +1,105 @@
+:root{
+  --b:#0f172a;
+  --c:#2563eb;
+  --bg:#f8fafc;
+}
+
+body{
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  padding:20px;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+
+th,
+td{
+  border:1px solid #ccc;
+  padding:8px;
+  overflow-wrap:anywhere;
+}
+
+td select{
+  box-sizing:border-box;
+  max-width:100%;
+  margin:0;
+}
+
+input,
+select,
+button{
+  padding:8px;
+}
+
+#tracker{
+  --mark-down-row:#e2e8f0;
+  --down-row:#fef08a;
+  --deleted-row:#fecaca;
+  --status-ink:#0f172a;
+  --count-bg:#e2e8f0;
+  --count-ink:#0f172a;
+}
+
+#rows tr[data-status="Mark Down"]{
+  background:var(--mark-down-row);
+}
+
+#rows tr[data-status="Down"]{
+  background:var(--down-row);
+}
+
+#rows tr[data-status="Deleted"]{
+  background:var(--deleted-row);
+}
+
+.tracker-controls{
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px 10px;
+  align-items:end;
+}
+
+.tracker-controls label{
+  display:grid;
+  gap:3px;
+}
+
+#tracker-counts{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  list-style:none;
+  padding-left:0;
+}
+
+#tracker-counts li{
+  background:var(--count-bg);
+  padding:5px 8px;
+  border-radius:4px;
+}
+
+.hide-cell{
+  text-align:center;
+}
+
+.tracker-table{
+  overflow-x:auto;
+}
+
+#tracker [aria-pressed="true"]{
+  font-weight:bold;
+}
+
+@media (max-width:480px){
+  th,
+  td{
+    padding:4px;
+  }
+
+  td select{
+    padding:4px;
+  }
+}
