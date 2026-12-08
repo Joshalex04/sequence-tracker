@@ -8,7 +8,7 @@
 </head>
 <body>
 <section id="tracker">
-    <h1>Sequence Unable-to-Fill Tracker</h1>
+    <h1>Sequence Tracker Status</h1>
     <p>Enter sequence details to track progress.</p>
 
     <form id="tracker-entry" class="tracker-controls">
