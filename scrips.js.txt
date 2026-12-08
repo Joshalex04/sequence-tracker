@@ -1,3 +1,221 @@
 (() => {
-   // All JavaScript currently inside the page
+  const STORAGE_KEY = "sequenceTracker.records.v1";
+  const STATUS_OPTIONS = ["Mark Down", "Down", "Deleted", "Covered", "Transferred"];
+  const EQUIPMENT_OPTIONS = ["320", "737", "777", "787"];
+  const SEAT_OPTIONS = ["Captain", "First Officer", "FC", "FB"];
+
+  const $ = (id) => document.getElementById(id);
+  const form = $("tracker-entry");
+  const fields = {
+    seq: $("seq"), base: $("base"), equip: $("equip"), role: $("role"),
+    dt: $("dt"), status: $("record-status")
+  };
+  let records = loadRecords();
+  let showHidden = false;
+
+  function loadRecords() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      return Array.isArray(parsed) ? parsed.filter(isValidRecord) : [];
+    } catch (_) { return []; }
+  }
+
+  function isValidRecord(record) {
+    return record && typeof record.id === "string" && typeof record.seq === "string";
+  }
+
+  function saveRecords() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>'"]/g, (char) => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;", "'":"&#39;", '"':"&quot;"
+    })[char]);
+  }
+
+  function createId() {
+    return (crypto.randomUUID && crypto.randomUUID()) || `${Date.now()}-${Math.random()}`;
+  }
+
+  function setMessage(text, isError = false) {
+    const message = $("msg");
+    message.textContent = text;
+    message.className = isError ? "error-message" : "success-message";
+  }
+
+  function optionMarkup(value, options) {
+    return options.map((item) => `<option${item === value ? " selected" : ""}>${escapeHtml(item)}</option>`).join("");
+  }
+
+  function updateBaseFilter() {
+    const select = $("filter-base");
+    const current = select.value;
+    const bases = [...new Set(records.map((record) => record.base).filter(Boolean))].sort();
+    select.innerHTML = '<option value="">All bases</option>' + bases
+      .map((base) => `<option value="${escapeHtml(base)}">${escapeHtml(base)}</option>`).join("");
+    if (bases.includes(current)) select.value = current;
+  }
+
+  function getVisibleRecords() {
+    const base = $("filter-base").value;
+    const equip = $("filter-equip").value;
+    const seat = $("filter-seat").value;
+    const sort = $("date-sort").value;
+
+    return records
+      .filter((record) => (showHidden || !record.hidden))
+      .filter((record) => !base || record.base === base)
+      .filter((record) => !equip || record.equip === equip)
+      .filter((record) => !seat || record.role === seat)
+      .sort((a, b) => {
+        const result = (a.dt || "").localeCompare(b.dt || "");
+        return sort === "oldest" ? result : -result;
+      });
+  }
+
+  function render() {
+    updateBaseFilter();
+    const visible = getVisibleRecords();
+    const tbody = $("rows");
+
+    tbody.innerHTML = visible.map((record) => `
+      <tr data-id="${escapeHtml(record.id)}" data-status="${escapeHtml(record.status)}" class="${record.hidden ? "hidden-record" : ""}">
+        <td>${escapeHtml(record.seq)}</td>
+        <td>${escapeHtml(record.base)}</td>
+        <td>${optionMarkup(record.equip, EQUIPMENT_OPTIONS).replace(/^/, '<select class="edit-field" data-field="equip">').replace(/$/, '</select>')}</td>
+        <td>${optionMarkup(record.role, SEAT_OPTIONS).replace(/^/, '<select class="edit-field" data-field="role">').replace(/$/, '</select>')}</td>
+        <td><input class="edit-field" data-field="dt" type="date" value="${escapeHtml(record.dt)}"></td>
+        <td>${optionMarkup(record.status, STATUS_OPTIONS).replace(/^/, '<select class="edit-field" data-field="status">').replace(/$/, '</select>')}</td>
+        <td class="hide-cell"><input class="hide-toggle" type="checkbox" aria-label="Hide record ${escapeHtml(record.seq)}" ${record.hidden ? "checked" : ""}></td>
+      </tr>`).join("");
+
+    $("tracker-empty").hidden = records.length !== 0;
+    $("export-csv").disabled = records.length === 0;
+    $("toggle-hidden").disabled = !records.some((record) => record.hidden);
+    $("toggle-hidden").setAttribute("aria-pressed", String(showHidden));
+    $("toggle-hidden").textContent = showHidden ? "Hide hidden entries" : "Show hidden entries";
+
+    const counts = {};
+    records.filter((record) => showHidden || !record.hidden).forEach((record) => {
+      counts[record.status] = (counts[record.status] || 0) + 1;
+    });
+    $("tracker-counts").innerHTML = STATUS_OPTIONS
+      .filter((status) => counts[status])
+      .map((status) => `<li>${escapeHtml(status)}: ${counts[status]}</li>`).join("") || "<li>No visible records</li>";
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const record = {
+      id: createId(), seq: fields.seq.value.trim(), base: fields.base.value.trim().toUpperCase(),
+      equip: fields.equip.value, role: fields.role.value, dt: fields.dt.value, status: fields.status.value,
+      hidden: false
+    };
+    if (!record.seq || !record.base || !record.equip || !record.dt || !record.status) {
+      setMessage("Please complete all required fields.", true); return;
+    }
+    records.push(record);
+    saveRecords(); render(); form.reset();
+    setMessage(`Added sequence ${record.seq}.`);
+  });
+
+  $("rows").addEventListener("change", (event) => {
+    const row = event.target.closest("tr");
+    if (!row) return;
+    const record = records.find((item) => item.id === row.dataset.id);
+    if (!record) return;
+
+    if (event.target.classList.contains("hide-toggle")) {
+      record.hidden = event.target.checked;
+    } else if (event.target.classList.contains("edit-field")) {
+      const field = event.target.dataset.field;
+      record[field] = event.target.value;
+    }
+    saveRecords(); render();
+  });
+
+  ["filter-base", "filter-equip", "filter-seat", "date-sort"].forEach((id) => {
+    $(id).addEventListener("change", render);
+  });
+
+  $("toggle-hidden").addEventListener("click", () => {
+    showHidden = !showHidden;
+    render();
+  });
+
+  function csvEscape(value) {
+    const text = String(value ?? "");
+    return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  }
+
+  $("export-csv").addEventListener("click", () => {
+    const header = ["Sequence Number", "Base", "Equipment", "Seat", "Date Reported", "Status", "Hidden"];
+    const lines = [header.map(csvEscape).join(",")];
+    records.forEach((record) => lines.push([
+      record.seq, record.base, record.equip, record.role, record.dt, record.status, record.hidden ? "Yes" : "No"
+    ].map(csvEscape).join(",")));
+    const blob = new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url; link.download = "sequence-tracker.csv";
+    $("tracker-download").append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  $("import-csv").addEventListener("click", () => $("import-file").click());
+
+  function parseCsv(text) {
+    const rows = []; let row = [], value = "", quoted = false;
+    for (let i = 0; i < text.length; i++) {
+      const char = text[i];
+      if (char === '"') {
+        if (quoted && text[i + 1] === '"') { value += '"'; i++; }
+        else quoted = !quoted;
+      } else if (char === "," && !quoted) { row.push(value); value = ""; }
+      else if ((char === "\n" || char === "\r") && !quoted) {
+        if (char === "\r" && text[i + 1] === "\n") i++;
+        row.push(value); if (row.some((cell) => cell !== "")) rows.push(row); row = []; value = "";
+      } else value += char;
+    }
+    row.push(value); if (row.some((cell) => cell !== "")) rows.push(row);
+    return rows;
+  }
+
+  $("import-file").addEventListener("change", async (event) => {
+    const file = event.target.files[0]; if (!file) return;
+    try {
+      const rows = parseCsv(await file.text());
+      if (rows.length < 2) throw new Error("The CSV has no data rows.");
+      const header = rows[0].map((item) => item.trim().toLowerCase());
+      const index = (name) => header.indexOf(name);
+      const seqIndex = index("sequence number") >= 0 ? index("sequence number") : index("seq");
+      const baseIndex = index("base"); const equipIndex = index("equipment");
+      const roleIndex = index("seat") >= 0 ? index("seat") : index("role");
+      const dtIndex = index("date reported") >= 0 ? index("date reported") : index("date");
+      const statusIndex = index("status"); const hiddenIndex = index("hidden");
+      if ([seqIndex, baseIndex, equipIndex, roleIndex, dtIndex, statusIndex].includes(-1)) {
+        throw new Error("CSV headers do not match the tracker format.");
+      }
+
+      let imported = 0;
+      rows.slice(1).forEach((cells) => {
+        const record = {
+          id: createId(), seq: (cells[seqIndex] || "").trim(), base: (cells[baseIndex] || "").trim().toUpperCase(),
+          equip: (cells[equipIndex] || "").trim(), role: (cells[roleIndex] || "").trim(),
+          dt: (cells[dtIndex] || "").trim(), status: (cells[statusIndex] || "").trim(),
+          hidden: hiddenIndex >= 0 && /^yes|true|1$/i.test((cells[hiddenIndex] || "").trim())
+        };
+        if (record.seq && record.base && record.equip && record.role && record.dt && record.status) {
+          records.push(record); imported++;
+        }
+      });
+      saveRecords(); render();
+      setMessage(`Imported ${imported} record${imported === 1 ? "" : "s"}.`, imported === 0);
+    } catch (error) { setMessage(error.message, true); }
+    event.target.value = "";
+  });
+
+  fields.dt.value = new Date().toISOString().slice(0, 10);
+  render();
 })();

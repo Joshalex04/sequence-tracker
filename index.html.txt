@@ -4,177 +4,93 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Sequence Unable-to-Fill Tracker</title>
-
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css.txt">
 </head>
 <body>
-
 <section id="tracker">
-
     <h1>Sequence Unable-to-Fill Tracker</h1>
-
     <p>Enter sequence details to track progress.</p>
 
-    <div id="tracker-entry" class="tracker-controls">
-
-        <label>
-            Sequence Number
-            <input id="seq" placeholder="Sequence Number">
+    <form id="tracker-entry" class="tracker-controls">
+        <label>Sequence Number
+            <input id="seq" name="sequence" placeholder="Sequence Number" required>
         </label>
-
-        <label>
-            Base
-            <input id="base" placeholder="e.g. DFW" autocapitalize="characters">
+        <label>Base
+            <input id="base" name="base" placeholder="e.g. DFW" autocapitalize="characters" required>
         </label>
-
-        <label>
-            Equipment
-            <select id="equip">
+        <label>Equipment
+            <select id="equip" name="equipment" required>
                 <option value="" selected disabled>Select equipment</option>
-                <option>320</option>
-                <option>737</option>
-                <option>777</option>
-                <option>787</option>
+                <option>320</option><option>737</option><option>777</option><option>787</option>
             </select>
         </label>
-
-        <label>
-            Seat
-            <select id="role">
-                <option>Captain</option>
-                <option>First Officer</option>
-                <option>FC</option>
-                <option>FB</option>
+        <label>Seat
+            <select id="role" name="seat">
+                <option>Captain</option><option>First Officer</option><option>FC</option><option>FB</option>
             </select>
         </label>
-
-        <label>
-            Date Reported
-            <input type="date" id="dt">
+        <label>Date Reported
+            <input type="date" id="dt" name="date" required>
         </label>
-
-        <label>
-            Status
-            <select id="record-status">
+        <label>Status
+            <select id="record-status" name="status" required>
                 <option value="" selected disabled>Select status</option>
-                <option>Mark Down</option>
-                <option>Down</option>
-                <option>Deleted</option>
-                <option>Covered</option>
-                <option>Transferred</option>
+                <option>Mark Down</option><option>Down</option><option>Deleted</option>
+                <option>Covered</option><option>Transferred</option>
             </select>
         </label>
-
-        <button id="add" type="button">Add Record</button>
-
-    </div>
+        <button id="add" type="submit">Add Record</button>
+    </form>
 
     <div id="tracker-toolbar" class="tracker-controls">
-        <button id="export-csv" disabled>Export all to CSV</button>
-        <button id="import-csv">Import CSV</button>
-
-        <input
-            id="import-file"
-            type="file"
-            accept=".csv,text/csv"
-            hidden>
-
+        <button id="export-csv" type="button" disabled>Export all to CSV</button>
+        <button id="import-csv" type="button">Import CSV</button>
+        <input id="import-file" type="file" accept=".csv,text/csv" hidden>
         <span id="tracker-download"></span>
     </div>
 
-    <p id="storage-note">
-        Records save in this browser only. Export a CSV to back up or move them.
-    </p>
-
+    <p id="storage-note">Records save in this browser only. Export a CSV to back up or move them.</p>
     <div id="msg" aria-live="polite"></div>
 
     <h2>Filter and sort records</h2>
-
     <div id="tracker-filters" class="tracker-controls">
-
-        <label>
-            Base
-            <select id="filter-base">
-                <option value="">All bases</option>
-            </select>
+        <label>Base
+            <select id="filter-base"><option value="">All bases</option></select>
         </label>
-
-        <label>
-            Equipment
+        <label>Equipment
             <select id="filter-equip">
                 <option value="">All equipment</option>
-                <option>320</option>
-                <option>737</option>
-                <option>777</option>
-                <option>787</option>
+                <option>320</option><option>737</option><option>777</option><option>787</option>
             </select>
         </label>
-
-        <label>
-            Seat
+        <label>Seat
             <select id="filter-seat">
                 <option value="">All seats</option>
-                <option>Captain</option>
-                <option>First Officer</option>
-                <option>FC</option>
-                <option>FB</option>
+                <option>Captain</option><option>First Officer</option><option>FC</option><option>FB</option>
             </select>
         </label>
-
-        <label>
-            Sort by Date Reported
+        <label>Sort by Date Reported
             <select id="date-sort">
-                <option value="newest">Newest first</option>
-                <option value="oldest">Oldest first</option>
+                <option value="newest">Newest first</option><option value="oldest">Oldest first</option>
             </select>
         </label>
-
     </div>
 
     <h2 id="count-heading">Record counts</h2>
-
     <ul id="tracker-counts"></ul>
+    <button id="toggle-hidden" type="button" aria-pressed="false" disabled>Show hidden entries</button>
 
-    <button
-        id="toggle-hidden"
-        type="button"
-        aria-pressed="false"
-        disabled>
-        Show hidden entries
-    </button>
-
-    <div
-        id="tracker-table"
-        class="tracker-table"
-        tabindex="0">
-
+    <div id="tracker-table" class="tracker-table" tabindex="0">
         <table>
-
-            <thead>
-            <tr>
-                <th>Sequence Number</th>
-                <th>Base</th>
-                <th>Equipment</th>
-                <th>Seat</th>
-                <th id="date-heading">Date Reported</th>
-                <th>Status</th>
-                <th>Hide</th>
-            </tr>
-            </thead>
-
+            <thead><tr>
+                <th>Sequence Number</th><th>Base</th><th>Equipment</th><th>Seat</th>
+                <th id="date-heading">Date Reported</th><th>Status</th><th>Hide</th>
+            </tr></thead>
             <tbody id="rows"></tbody>
-
         </table>
-
     </div>
-
-    <p id="tracker-empty">
-        No records yet. Add a record or import a CSV.
-    </p>
-
+    <p id="tracker-empty">No records yet. Add a record or import a CSV.</p>
 </section>
-
-<script src="script.js"></script>
-
+<script src="scrips.js.txt"></script>
 </body>
 </html>

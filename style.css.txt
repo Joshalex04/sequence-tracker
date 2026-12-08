@@ -4,102 +4,43 @@
   --bg:#f8fafc;
 }
 
+*{box-sizing:border-box}
+
 body{
   font-family:Arial,sans-serif;
   background:var(--bg);
+  color:var(--b);
+  margin:0;
   padding:20px;
 }
 
-table{
-  width:100%;
-  border-collapse:collapse;
-}
+h1,h2{margin-top:0}
 
-th,
-td{
-  border:1px solid #ccc;
-  padding:8px;
-  overflow-wrap:anywhere;
-}
+input,select,button{padding:8px}
 
-td select{
-  box-sizing:border-box;
-  max-width:100%;
-  margin:0;
-}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
 
-input,
-select,
-button{
-  padding:8px;
-}
+#tracker{max-width:1200px;margin:0 auto}
 
-#tracker{
-  --mark-down-row:#e2e8f0;
-  --down-row:#fef08a;
-  --deleted-row:#fecaca;
-  --status-ink:#0f172a;
-  --count-bg:#e2e8f0;
-  --count-ink:#0f172a;
-}
+table{width:100%;border-collapse:collapse;background:white}
+th,td{border:1px solid #ccc;padding:8px;overflow-wrap:anywhere}
+th{background:#e2e8f0}
+td select,td input{box-sizing:border-box;max-width:100%;margin:0}
 
-#rows tr[data-status="Mark Down"]{
-  background:var(--mark-down-row);
-}
+#tracker{--mark-down-row:#e2e8f0;--down-row:#fef08a;--deleted-row:#fecaca;--count-bg:#e2e8f0}
+#rows tr[data-status="Mark Down"]{background:var(--mark-down-row)}
+#rows tr[data-status="Down"]{background:var(--down-row)}
+#rows tr[data-status="Deleted"]{background:var(--deleted-row)}
 
-#rows tr[data-status="Down"]{
-  background:var(--down-row);
-}
+.tracker-controls{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:end;margin:12px 0}
+.tracker-controls label{display:grid;gap:3px}
 
-#rows tr[data-status="Deleted"]{
-  background:var(--deleted-row);
-}
+#tracker-counts{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding-left:0}
+#tracker-counts li{background:var(--count-bg);padding:5px 8px;border-radius:4px}
 
-.tracker-controls{
-  display:flex;
-  flex-wrap:wrap;
-  gap:4px 10px;
-  align-items:end;
-}
+.hide-cell{text-align:center}.tracker-table{overflow-x:auto;border:1px solid #ddd}
+.hidden-record{opacity:.55}.success-message{color:#166534}.error-message{color:#b91c1c}
+#tracker-empty{text-align:center;padding:24px;border:1px solid #ddd;background:white}
 
-.tracker-controls label{
-  display:grid;
-  gap:3px;
-}
-
-#tracker-counts{
-  display:flex;
-  flex-wrap:wrap;
-  gap:6px;
-  list-style:none;
-  padding-left:0;
-}
-
-#tracker-counts li{
-  background:var(--count-bg);
-  padding:5px 8px;
-  border-radius:4px;
-}
-
-.hide-cell{
-  text-align:center;
-}
-
-.tracker-table{
-  overflow-x:auto;
-}
-
-#tracker [aria-pressed="true"]{
-  font-weight:bold;
-}
-
-@media (max-width:480px){
-  th,
-  td{
-    padding:4px;
-  }
-
-  td select{
-    padding:4px;
-  }
-}
+@media(max-width:480px){body{padding:8px}th,td{padding:4px}td select,td input{padding:4px}.tracker-controls label{width:100%}.tracker-controls input,.tracker-controls select{width:100%}}
